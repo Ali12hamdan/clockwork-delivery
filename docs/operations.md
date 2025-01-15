@@ -88,7 +88,7 @@ the next start. Treat the monitoring data as disposable.
 
 ## Test or run the services directly
 
-Install Python 3.12 with venv support, Go 1.24 or newer and a C compiler for
+Install Python 3.12 with venv support, Go 1.26 or newer and a C compiler for
 the race detector. Docker Compose is used for the configuration check.
 
 ```sh

@@ -9,6 +9,8 @@ services:
   python:
     <<: *runtime
     image: clockwork-python:local
+    environment:
+      GO_ORIGIN: http://go:8080
     build:
       context: services
       dockerfile: python/Dockerfile

@@ -14,6 +14,10 @@ import (
 	"syscall"
 	"time"
 	_ "time/tzdata"
+
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 )
 
 //go:embed index.html
@@ -42,6 +46,9 @@ func newHandler(now func() time.Time) http.Handler {
 		}
 	})
 	mux.HandleFunc("GET /api/time", func(w http.ResponseWriter, r *http.Request) {
+		ctx := propagation.TraceContext{}.Extract(r.Context(), propagation.HeaderCarrier(r.Header))
+		_, span := otel.Tracer("clock-go").Start(ctx, "GET /api/time", trace.WithSpanKind(trace.SpanKindServer))
+		defer span.End()
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"time": clock(), "timezone": zone.String(), "service": "go"})
@@ -72,6 +79,8 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
+	shutdownTracing := startTracing(ctx)
+	defer shutdownTracing()
 	server := &http.Server{Addr: ":8080", Handler: newHandler(time.Now), ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		log.Println("listening on :8080")

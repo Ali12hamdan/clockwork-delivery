@@ -9,7 +9,7 @@ RUN mkdir /data && chown 10001:10001 /data
 WORKDIR /app/python
 COPY web/ /app/web/
 COPY python/templates/ templates/
-COPY python/app.py .
+COPY python/app.py python/comparison.py ./
 USER 10001:10001
 EXPOSE 5000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz',timeout=2)"]

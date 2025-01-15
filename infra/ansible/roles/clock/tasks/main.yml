@@ -16,10 +16,13 @@
     - services/.dockerignore
     - services/go/Dockerfile
     - services/go/go.mod
+    - services/go/go.sum
+    - services/go/tracing.go
     - services/go/index.html
     - services/go/main.go
     - services/python/Dockerfile
     - services/python/app.py
+    - services/python/comparison.py
     - services/python/requirements.txt
     - services/python/templates/index.html
     - services/web/clock.css

@@ -61,3 +61,29 @@ def test_concurrent_visits(service):
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(visit, range(40)))
     assert service.test_client().get("/visits").json["visits"] == 40
+
+
+def test_comparison_propagates_trace_without_adding_visits(service, monkeypatch):
+    from io import BytesIO
+
+    def fake_peer(req, timeout):
+        assert timeout == 2
+        assert req.get_header("Traceparent").split("-")[1] == "a" * 32
+        return BytesIO(b'{"service":"go","timezone":"Europe/Moscow","time":"01:02:04"}')
+
+    monkeypatch.setattr("comparison.urlopen", fake_peer)
+    client = service.test_client()
+    parent = "00-" + "a" * 32 + "-" + "b" * 16 + "-01"
+    result = client.get("/api/compare", headers={"traceparent": parent})
+    assert result.json == {"python": "01:02:03", "go": "01:02:04", "trace_id": "a" * 32}
+    assert client.get("/visits").json == {"visits": 0}
+
+
+def test_downstream_error_is_contained(service, monkeypatch):
+    def offline(*args, **kwargs):
+        raise TimeoutError("peer timeout")
+
+    monkeypatch.setattr("comparison.urlopen", offline)
+    client = service.test_client()
+    assert client.get("/api/compare").status_code == 502
+    assert client.get("/healthz").status_code == 200

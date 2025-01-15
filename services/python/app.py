@@ -15,6 +15,8 @@ from prometheus_client import (
     generate_latest,
 )
 
+from comparison import register_comparison
+
 MOSCOW = ZoneInfo("Europe/Moscow")
 
 
@@ -24,6 +26,7 @@ def moscow_time():
 
 def create_app(database=None, clock=moscow_time):
     app = Flask(__name__, static_folder="../web", static_url_path="/assets")
+    register_comparison(app, clock)
     path = Path(database or os.getenv("VISITS_DB", "data/visits.sqlite3"))
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as db, db:

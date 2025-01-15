@@ -4,6 +4,7 @@ metadata:
   name: {{ .Release.Name }}-python
 data:
   VISITS_DB: /data/visits.sqlite3
+  GO_ORIGIN: http://{{ .Release.Name }}-go
 ---
 apiVersion: v1
 kind: ServiceAccount
