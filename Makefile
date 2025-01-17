@@ -115,3 +115,7 @@ site: ## Assemble the interactive demo and measured results for GitHub Pages
 .PHONY: release-up
 release-up: ## Start the verified GHCR images by digest without building locally
 	docker compose -f compose.yaml -f compose.release.yaml up --no-build --pull always --wait --wait-timeout 90
+
+.PHONY: images
+images: ## Compare the same Go binary in scratch and distroless containers
+	./scripts/images.sh
