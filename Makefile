@@ -39,8 +39,9 @@ terraform: ## Format-check, validate and mock-test each provider independently
 	done
 
 .PHONY: ansible
-ansible: ## Parse the deployment play without connecting to any hosts
+ansible: ## Check deployment syntax and render port bindings locally
 	ansible-playbook -i infra/ansible/inventory/example.ini infra/ansible/site.yml --syntax-check
+	ansible-playbook -i localhost, infra/ansible/preview.yml
 
 STACK = docker compose -f compose.yaml -f observability/compose.yaml
 .PHONY: observe

@@ -1,0 +1,43 @@
+---
+- name: Check the deployment contract on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    clock_python_port: 15000
+    clock_go_port: 18080
+  tasks:
+    - name: Allocate a temporary file for the preview
+      ansible.builtin.tempfile:
+        state: file
+      register: ports
+
+    - name: Preview the host configuration
+      block:
+        - name: Render the deployment settings
+          ansible.builtin.template:
+            src: roles/clock/templates/ports.env.j2
+            dest: "{{ ports.path }}"
+            mode: "0600"
+
+        - name: Resolve the real template and Compose file without starting Docker services
+          ansible.builtin.command:
+            cmd: env -u PYTHON_PORT -u GO_PORT docker compose --env-file {{ ports.path }} -f compose.yaml config --format json
+            chdir: "{{ playbook_dir }}/../.."
+          register: preview
+          changed_when: false
+
+        - name: Check the loopback bindings
+          vars:
+            services: "{{ (preview.stdout | from_json).services }}"
+          ansible.builtin.assert:
+            that:
+              - services.python.ports[0].host_ip == '127.0.0.1'
+              - services.go.ports[0].host_ip == '127.0.0.1'
+              - services.python.ports[0].published | int == clock_python_port
+              - services.go.ports[0].published | int == clock_go_port
+      always:
+        - name: Discard the preview
+          ansible.builtin.file:
+            path: "{{ ports.path }}"
+            state: absent

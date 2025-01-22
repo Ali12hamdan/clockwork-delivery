@@ -1,47 +1,73 @@
 ---
-- name: Create the application directories
-  ansible.builtin.file:
-    path: "{{ clock_root }}/{{ item }}"
-    state: directory
-    mode: "0755"
-  loop: ["", services/go, services/python/templates, services/web]
+- name: Deploy and verify both services
+  tags: [rollout]
+  block:
+    - name: Require two distinct unprivileged ports
+      ansible.builtin.assert:
+        that:
+          - 1024 <= clock_python_port | int <= 65535
+          - 1024 <= clock_go_port | int <= 65535
+          - clock_python_port | int != clock_go_port | int
 
-- name: Copy only the files needed to build the images
-  ansible.builtin.copy:
-    src: "{{ clock_source }}/{{ item }}"
-    dest: "{{ clock_root }}/{{ item }}"
-    mode: "0644"
-  loop:
-    - compose.yaml
-    - services/.dockerignore
-    - services/go/Dockerfile
-    - services/go/go.mod
-    - services/go/go.sum
-    - services/go/tracing.go
-    - services/go/index.html
-    - services/go/main.go
-    - services/python/Dockerfile
-    - services/python/app.py
-    - services/python/comparison.py
-    - services/python/requirements.txt
-    - services/python/templates/index.html
-    - services/web/clock.css
-    - services/web/clock.js
-    - services/web/moscow.svg
-  register: clock_files
-  when: not ansible_check_mode
+    - name: Create the application directories
+      ansible.builtin.file:
+        path: "{{ clock_root }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: ["", services/go, services/python/templates, services/web]
 
-- name: Reconcile containers and wait for Docker health checks
+    - name: Copy only the files needed to build the images
+      ansible.builtin.copy:
+        src: "{{ clock_source }}/{{ item }}"
+        dest: "{{ clock_root }}/{{ item }}"
+        mode: "0644"
+      loop:
+        - compose.yaml
+        - services/.dockerignore
+        - services/go/Dockerfile
+        - services/go/go.mod
+        - services/go/go.sum
+        - services/go/tracing.go
+        - services/go/index.html
+        - services/go/main.go
+        - services/python/Dockerfile
+        - services/python/app.py
+        - services/python/comparison.py
+        - services/python/requirements.txt
+        - services/python/templates/index.html
+        - services/web/clock.css
+        - services/web/clock.js
+        - services/web/moscow.svg
+      register: clock_files
+      when: not ansible_check_mode
+
+    - name: Set host-specific loopback ports
+      ansible.builtin.template:
+        src: ports.env.j2
+        dest: "{{ clock_root }}/clock.env"
+        mode: "0644"
+      when: not ansible_check_mode
+
+    - name: Reconcile containers and wait for Docker health checks
+      ansible.builtin.command:
+        cmd: "docker compose --env-file clock.env up --wait --wait-timeout 90 {{ '--build' if clock_files.changed else '' }}"
+        chdir: "{{ clock_root }}"
+      register: clock_start
+      changed_when: clock_files.changed or 'Started' in clock_start.stderr or 'Created' in clock_start.stderr
+      when: not ansible_check_mode
+
+    - name: Verify the HTTP contract on the managed host
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ item }}/healthz"
+        status_code: 200
+      loop: ["{{ clock_python_port }}", "{{ clock_go_port }}"]
+      when: not ansible_check_mode
+
+- name: Remove only this project's containers and network, keeping the database
+  tags: [never, retire]
   ansible.builtin.command:
-    cmd: "docker compose up --wait --wait-timeout 90 {{ '--build' if clock_files.changed else '' }}"
+    cmd: docker compose --env-file clock.env down
     chdir: "{{ clock_root }}"
-  register: clock_start
-  changed_when: clock_files.changed or 'Started' in clock_start.stderr or 'Created' in clock_start.stderr
-  when: not ansible_check_mode
-
-- name: Verify the HTTP contract on the managed host
-  ansible.builtin.uri:
-    url: "http://127.0.0.1:{{ item }}/healthz"
-    status_code: 200
-  loop: [5000, 8080]
-  when: not ansible_check_mode
+  register: clock_stop
+  changed_when: "'Removed' in clock_stop.stderr"
+  when: "'retire' in ansible_run_tags"

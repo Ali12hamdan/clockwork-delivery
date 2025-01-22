@@ -12,7 +12,8 @@ make ansible
 Use Terraform 1.13.5 and Ansible Core 2.21 with Python 3.12 to match CI.
 Terraform downloads the providers selected by the committed lockfiles. The
 tests use `mock_provider` and `command = plan`. The Ansible target parses the
-playbook with an example inventory and makes no SSH connection.
+playbook and checks a rendered Jinja2 configuration with Docker Compose on
+localhost. It makes no SSH connection.
 
 ## Inspect the three plans
 
@@ -69,3 +70,39 @@ Go response identified `Europe/Moscow`. The image is cached separately under
 If a local Docker builder cannot reach the Go module proxy through its default
 network, `TF_VAR_build_network=host` is an optional Linux build setting for a
 trusted build context. It has no effect on the running container's port binding.
+
+## Rollout controls
+
+The [application role](../infra/ansible/roles/clock) declares Docker as a
+dependency. The full play installs the engine, copies the build inputs,
+renders the two host ports and checks both HTTP probes. Set
+`clock_python_port` and `clock_go_port` in inventory to override 5000 and
+8080. Both must be distinct unprivileged ports. The application and
+monitoring configuration still use the same internal ports.
+
+| Tag | Scope |
+| --- | --- |
+| `engine` | Install Docker and Compose, then enable the daemon |
+| `rollout` | Deploy to an already prepared host and verify both services |
+| `retire` | Explicit opt-in only. Stop this Compose project and preserve its named volume |
+
+Preview a selection with `ansible-playbook -i "$inventory" infra/ansible/site.yml --tags rollout --list-tasks`.
+The [local preview](../infra/ansible/preview.yml) checks the loopback bindings
+at 15000 and 18080. It exercises templating without claiming a remote deployment.
+
+## Earlier deployments
+
+The [Terraform report](https://github.com/Ali12hamdan/devops-delivery-platform/blob/39c351a7f53449ffb822cd0375ca34d8d4484774/terraform/TF.md)
+records an AWS apply with one resource added, a GitHub repository import and
+team management. An [Ansible deployment](https://github.com/Ali12hamdan/devops-delivery-platform/blob/9357b58109fab87333ee5bb595c3eb1a50cc3f8a/ansible/ANSIBLE.md)
+reported the following totals. Hostnames, account details and state have
+been omitted.
+
+| Recorded play | OK | Changed | Unreachable | Failed |
+| --- | ---: | ---: | ---: | ---: |
+| Docker setup | 21 | 0 | 0 | 0 |
+| Python rollout | 29 | 8 | 0 | 0 |
+
+The original host role also configured Docker users and daemon settings.
+The current play uses privilege escalation for deployment and leaves user
+group membership under the operator's control.
