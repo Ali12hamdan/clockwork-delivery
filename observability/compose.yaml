@@ -1,7 +1,9 @@
 # Merge with the root compose.yaml. Only the two clocks forward logs.
 services:
   python:
-    depends_on: [alloy]
+    depends_on: [alloy, jaeger]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
     logging:
       driver: syslog
       options:
@@ -9,7 +11,9 @@ services:
         syslog-format: rfc5424micro
         tag: python
   go:
-    depends_on: [alloy]
+    depends_on: [alloy, jaeger]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
     logging:
       driver: syslog
       options:
@@ -50,3 +54,6 @@ services:
     volumes:
       - ./observability/grafana:/etc/grafana/provisioning:ro
       - ./observability/clock.json:/etc/grafana/clock.json:ro
+  jaeger:
+    image: jaegertracing/jaeger:2.11.0
+    ports: ["127.0.0.1:16686:16686"]
