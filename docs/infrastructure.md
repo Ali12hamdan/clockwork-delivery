@@ -19,14 +19,14 @@ playbook with an example inventory and makes no SSH connection.
 | Root | Inputs and behavior | Test coverage |
 | --- | --- | --- |
 | [Docker](../infra/terraform/docker/main.tf) | Builds the Go image from this checkout and binds the container to port 8081 on loopback | Binding and invalid port rejection |
-| [AWS](../infra/terraform/aws/main.tf) | Takes a region, AMI, subnet and security group. Returns the instance's private IP | No public IP, encrypted root volume and required IMDSv2 tokens |
+| [AWS](../infra/terraform/aws/main.tf) | Takes a region, AMI, subnet, security group and instance profile. Returns the instance's private IP | No public IP, encrypted root volume and required IMDSv2 tokens |
 | [GitHub](../infra/terraform/github/main.tf) | Reads [teams](../infra/terraform/github/teams.csv) and [repository access](../infra/terraform/github/access.csv) from CSV. Takes a sandbox organization and optional existing members | Team permissions, membership defaults and protected branches |
 
 The AWS example needs an approved Ubuntu 24.04 x86 image for the selected
 region and a network path from the controller. The GitHub example needs an
 organization that supports branch protection for private repositories.
 Credentials belong in provider-standard environment variables or local
-credential stores. Real deployments can incur charges or change team access.
+credential stores. EC2 detailed monitoring is enabled. Real deployments can incur charges or change team access.
 Review a plan and establish a protected state backend first. Keep state, plans
 and local variable files outside version control.
 

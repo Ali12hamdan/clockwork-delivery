@@ -50,19 +50,21 @@ resource "github_team_membership" "member" {
 }
 
 resource "github_repository" "repo" {
-  for_each   = local.repos
-  name       = each.key
-  visibility = "private"
-  auto_init  = true
-  has_issues = true
+  for_each             = local.repos
+  name                 = each.key
+  visibility           = "private"
+  auto_init            = true
+  has_issues           = true
+  vulnerability_alerts = true
 }
 
 resource "github_branch_protection" "default" {
-  for_each      = github_repository.repo
-  repository_id = each.value.node_id
-  pattern       = each.value.default_branch
+  for_each               = github_repository.repo
+  repository_id          = each.value.node_id
+  pattern                = each.value.default_branch
+  require_signed_commits = true
   required_pull_request_reviews {
-    required_approving_review_count = 1
+    required_approving_review_count = 2
     dismiss_stale_reviews           = true
   }
 }

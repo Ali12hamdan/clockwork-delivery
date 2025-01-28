@@ -31,9 +31,17 @@ provider "aws" {
   region = var.region
 }
 
+variable "instance_profile" {
+  description = "Approved least-privilege instance profile for the host."
+  type        = string
+}
+
 resource "aws_instance" "app_server" {
   ami                         = var.ami
   instance_type               = "t3.micro"
+  ebs_optimized               = true
+  monitoring                  = true
+  iam_instance_profile        = var.instance_profile
   subnet_id                   = var.subnet_id
   vpc_security_group_ids      = [var.security_group_id]
   associate_public_ip_address = false
