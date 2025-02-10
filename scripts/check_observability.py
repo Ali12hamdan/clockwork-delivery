@@ -19,18 +19,25 @@ def verify(start):
     dashboard = query("dashboards/uid/moscow-clock")
     assert len(dashboard["dashboard"]["panels"]) == 4, "dashboard missing"
     proxy = "datasources/proxy/uid/"
-    up = query(proxy + "metrics/api/v1/query", query="up")
-    jobs = {
-        row["metric"]["job"] for row in up["data"]["result"] if row["value"][1] == "1"
-    }
-    assert jobs == {"go", "python"}, f"healthy targets: {jobs}"
+    apps = {"go", "python"}
+    collectors = {"prometheus", "grafana", "loki", "alloy", "jaeger"}
+    stack = query("dashboards/uid/clock-stack")["dashboard"]
+    panels = {p["id"]: p["targets"][0]["expr"] for p in stack["panels"]}
+    for panel in (1, 2, 3):
+        data = query(proxy + "metrics/api/v1/query", query=panels[panel])
+        rows = data["data"]["result"]
+        jobs = {row["metric"]["job"] for row in rows}
+        expected = collectors if panel == 3 else apps | collectors
+        assert jobs == expected, f"panel {panel} returned {jobs}"
+        if panel == 1:
+            assert all(row["value"][1] == "1" for row in rows), "scrape failed"
     logs = query(
         proxy + "logs/loki/api/v1/query_range",
         query='{job="clock"} |= "GET / 200"',
         start=start,
     )
     services = {row["stream"]["service"] for row in logs["data"]["result"]}
-    assert services == jobs, f"services with logs: {services}"
+    assert services == apps, f"services with logs: {services}"
 
 
 if __name__ == "__main__":
@@ -45,9 +52,17 @@ if __name__ == "__main__":
                     with urlopen(f"http://127.0.0.1:{port}/", timeout=5) as page:
                         page.read()
             verify(start)
-            print("Grafana dashboard, both Prometheus targets and fresh Loki logs OK")
+            print(
+                "Both dashboards, seven scrapes, five memory series and fresh Loki logs OK"
+            )
             break
-        except (URLError, TimeoutError, AssertionError, KeyError) as error:
+        except (
+            URLError,
+            ConnectionError,
+            TimeoutError,
+            AssertionError,
+            KeyError,
+        ) as error:
             if attempt == 19:
                 raise
             print(f"Waiting for telemetry ({error})")

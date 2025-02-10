@@ -49,7 +49,7 @@ observe: ## Add Grafana, Prometheus, Loki, Alloy and Jaeger
 	$(STACK) up --build --wait --wait-timeout 120
 
 .PHONY: telemetry
-telemetry: ## Test the dashboard, both scrape targets and fresh logs
+telemetry: ## Test both dashboards, seven scrape targets and fresh logs
 	$(STACK) exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
 	$(PYTHON) scripts/check_observability.py
 	$(PYTHON) scripts/check_trace.py

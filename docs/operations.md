@@ -133,3 +133,26 @@ no external pin or public gateway dependency.
 
 Open `build/site/index.html` directly. It uses the browser's timezone data
 to display Moscow and local time. No HTTP service or visit database is required.
+
+## Monitor the monitoring stack
+
+The [collector dashboard](http://127.0.0.1:3000/d/clock-stack) helps
+distinguish a missing metric from a service outage. In this run, Prometheus
+reached both clocks and all five monitoring processes.
+
+![Seven successful scrapes, scrape latency and resident memory by process](images/collectors.png)
+
+| Question | Query | Interpretation |
+| --- | --- | --- |
+| Which endpoints respond? | `up` | One series per job. A successful scrape only proves that the metrics endpoint responds. |
+| Is the scraper slowing down? | `scrape_duration_seconds` | Compare the time to read each endpoint over the same window. |
+| Which process uses the most memory? | `process_resident_memory_bytes or otelcol_process_memory_rss_bytes` | Five collector series. Jaeger exposes the OpenTelemetry metric. |
+
+The [telemetry check](../scripts/check_observability.py) executes the
+dashboard queries through Grafana, checks the exact job names and then looks
+for fresh application logs. The earlier configuration used
+[Promtail](https://github.com/Ali12hamdan/devops-delivery-platform/blob/1deea8e43b612f662c4824ab11c0ca69dfc42e04/monitoring/promtail.yml)
+to read container logs across the host. This setup limits forwarding to the
+two services. Each monitoring container uses Docker's local driver with
+three 10 MB files for diagnostics. Alloy's metrics listener stays on the
+Compose network.

@@ -1,4 +1,9 @@
 # Merge with the root compose.yaml. Only the two clocks forward logs.
+x-logs: &logs
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
 services:
   python:
     depends_on: [alloy, jaeger]
@@ -21,6 +26,7 @@ services:
         syslog-format: rfc5424micro
         tag: go
   prometheus:
+    logging: *logs
     image: prom/prometheus:v3.10.0
     ports: ["127.0.0.1:9090:9090"]
     volumes:
@@ -28,16 +34,19 @@ services:
       - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
     command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=24h]
   loki:
+    logging: *logs
     image: grafana/loki:3.6.3
     command: [-config.file=/etc/loki/local-config.yaml, -reporting.enabled=false]
   alloy:
+    logging: *logs
     image: grafana/alloy:v1.12.2
     ports: ["127.0.0.1:1514:1514/udp"]
-    command: [run, --disable-reporting, /etc/alloy/config.alloy]
+    command: [run, --disable-reporting, --server.http.listen-addr=0.0.0.0:12345, /etc/alloy/config.alloy]
     depends_on: [loki]
     volumes:
       - ./observability/config.alloy:/etc/alloy/config.alloy:ro
   grafana:
+    logging: *logs
     image: grafana/grafana:13.4.1
     ports: ["127.0.0.1:3000:3000"]
     depends_on: [loki, prometheus]
@@ -53,7 +62,9 @@ services:
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/clock.json
     volumes:
       - ./observability/grafana:/etc/grafana/provisioning:ro
+      - ./observability/stack.json:/etc/grafana/stack.json:ro
       - ./observability/clock.json:/etc/grafana/clock.json:ro
   jaeger:
+    logging: *logs
     image: jaegertracing/jaeger:2.11.0
     ports: ["127.0.0.1:16686:16686"]

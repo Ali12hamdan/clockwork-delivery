@@ -1,0 +1,32 @@
+{
+  "uid": "clock-stack",
+  "title": "Clockwork · Collector health",
+  "schemaVersion": 39,
+  "time": {"from": "now-5m", "to": "now"},
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "HTTP scrape reachability",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "metrics"},
+      "targets": [{"refId": "A", "expr": "up", "legendFormat": "{{job}}", "instant": true}],
+      "fieldConfig": {"defaults": {
+        "mappings": [{"type":"value","options":{"0":{"text":"DOWN","color":"red"},"1":{"text":"UP","color":"green"}}}]
+      }}
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Time to scrape each endpoint",
+      "gridPos": {"x": 0, "y": 5, "w": 12, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "metrics"},
+      "targets": [{"refId": "A", "expr": "scrape_duration_seconds", "legendFormat": "{{job}}"}],
+      "fieldConfig": {"defaults": {"unit":"s", "min":0}}
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Monitoring processes · resident memory",
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 9},
+      "datasource": {"type": "prometheus", "uid": "metrics"},
+      "targets": [{"refId": "A", "expr": "process_resident_memory_bytes or otelcol_process_memory_rss_bytes", "legendFormat": "{{job}}"}],
+      "fieldConfig": {"defaults": {"unit":"bytes", "min":0}}
+    }
+  ]
+}

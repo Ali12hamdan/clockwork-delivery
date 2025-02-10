@@ -5,3 +5,8 @@ providers:
     disableDeletion: true
     options:
       path: /etc/grafana/clock.json
+  - name: Collector health
+    type: file
+    disableDeletion: true
+    options:
+      path: /etc/grafana/stack.json
