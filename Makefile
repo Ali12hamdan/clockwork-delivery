@@ -84,3 +84,10 @@ recording: ## Capture a live terminal demo with agg and default ports
 	$(PYTHON) scripts/record_demo.py
 	agg --theme github-dark --font-family "DejaVu Sans Mono" --font-size 21 \
 		--line-height 1.3 --last-frame-duration 3.5 build/demo.cast build/demo.gif
+
+.PHONY: scan policy
+scan: ## Scan local images and write CycloneDX inventories under build/security
+	./scripts/scan.sh
+
+policy: ## Run Checkov on all three Terraform roots
+	checkov --framework terraform -d infra/terraform --compact --quiet
