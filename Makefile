@@ -91,3 +91,10 @@ scan: ## Scan local images and write CycloneDX inventories under build/security
 
 policy: ## Run Checkov on all three Terraform roots
 	checkov --framework terraform -d infra/terraform --compact --quiet
+
+.PHONY: benchmark
+benchmark: ## Run three local k6 trials of both time APIs
+	mkdir -p build
+	@set -e; for run in 1 2 3; do \
+		k6 run --quiet --no-usage-report -e RUN=trial-$$run benchmarks/clocks.js; \
+	done

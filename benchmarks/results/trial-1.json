@@ -1,0 +1,18 @@
+{
+  "duration": "30s",
+  "pairsPerSecond": 20,
+  "requests": 1202,
+  "errors": 0,
+  "checksFailed": 0,
+  "dropped": 0,
+  "python": {
+    "p(95)": 2.285614,
+    "p(99)": 2.613969,
+    "med": 1.708654
+  },
+  "go": {
+    "p(99)": 1.231942,
+    "med": 0.794199,
+    "p(95)": 1.105655
+  }
+}

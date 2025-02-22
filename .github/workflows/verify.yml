@@ -69,6 +69,8 @@ jobs:
           path: build/security/*.cdx.json
           if-no-files-found: error
       - run: make observe telemetry
+      - run: bash .github/scripts/k6.sh
+      - run: k6 run --quiet --no-usage-report -e PROFILE=smoke benchmarks/clocks.js
       - run: make ipfs
       - if: failure()
         run: docker compose -f compose.yaml -f observability/compose.yaml logs --tail 50
