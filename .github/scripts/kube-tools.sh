@@ -22,3 +22,9 @@ download https://dl.k8s.io/release/v1.35.1/bin/linux/amd64/kubectl kubectl \
   36e2f4ac66259232341dd7866952d64a958846470f6a9a6a813b9117bd965207
 chmod +x kind kubectl
 echo "$dest" >> "$GITHUB_PATH"
+
+if [[ "${1:-}" == argo ]]; then
+  download https://github.com/argoproj/argo-cd/releases/download/v3.6.7/argocd-linux-amd64 argocd \
+    ba0626c66c1edb9f2e0b19ed3bae641c9994c915abb586e3ff226a58bd19034b
+  chmod +x argocd
+fi

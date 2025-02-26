@@ -98,3 +98,8 @@ benchmark: ## Run three local k6 trials of both time APIs
 	@set -e; for run in 1 2 3; do \
 		k6 run --quiet --no-usage-report -e RUN=trial-$$run benchmarks/clocks.js; \
 	done
+
+.PHONY: gitops
+gitops: ## Sync, scale and roll back using Argo CD Core in a temporary kind cluster
+	docker compose build
+	./scripts/gitops.sh
