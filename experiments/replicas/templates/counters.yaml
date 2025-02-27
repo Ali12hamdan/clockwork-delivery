@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+data:
+  config.json: |
+    {{- .Files.Get "files/config.json" | nindent 4 }}
+  database: /data/visits.sqlite3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  clusterIP: None
+  selector:
+    experiment: {{ .Release.Name }}
+  ports:
+    - {name: http, port: 5000}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  serviceName: {{ .Release.Name }}
+  replicas: 3
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: {{ .Values.strategy }}
+  selector:
+    matchLabels:
+      experiment: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        experiment: {{ .Release.Name }}
+        revision: {{ .Values.revision | quote }}
+      annotations:
+        config-hash: {{ .Files.Get "files/config.json" | sha256sum }}
+    spec:
+      {{- include "runtime.pod" . | nindent 6 }}
+      initContainers:
+        - name: fetch
+          image: clockwork-wget:local
+          {{- include "runtime.container" . | nindent 10 }}
+          command: [wget, -T, "10", -O, /work/moscow.svg, http://clock-go/assets/moscow.svg]
+          volumeMounts: &work
+            - {name: work, mountPath: /work}
+            - {name: config, mountPath: /config, readOnly: true}
+        - name: verify
+          image: clockwork-python:local
+          {{- include "runtime.container" . | nindent 10 }}
+          command: [python, -c]
+          args:
+            - |
+              import hashlib, json, pathlib
+              config = json.loads(pathlib.Path('/config/config.json').read_text())
+              digest = hashlib.sha256((pathlib.Path('/work') / config['asset']).read_bytes()).hexdigest()
+              if digest != config['sha256']:
+                  raise SystemExit('Downloaded asset failed validation')
+              pathlib.Path('/work/verified').write_text(digest)
+          volumeMounts: *work
+        - name: identify
+          image: clockwork-wget:local
+          {{- include "runtime.container" . | nindent 10 }}
+          command: [sh, -ec, 'test -s /work/verified && hostname > /work/owner']
+          volumeMounts: *work
+      containers:
+        - name: python
+          image: clockwork-python:local
+          {{- include "runtime.container" . | nindent 10 }}
+          ports: [{name: http, containerPort: 5000}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+          env:
+            - name: VISITS_DB
+              valueFrom:
+                configMapKeyRef: {name: {{ .Release.Name }}, key: database}
+          volumeMounts:
+            - {name: work, mountPath: /work, readOnly: true}
+            - {name: config, mountPath: /config, readOnly: true}
+            - {name: visits, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: {{ .Release.Name }}}
+        - {name: work, emptyDir: {sizeLimit: 1Mi}}
+        - {name: tmp, emptyDir: {sizeLimit: 16Mi}}
+  volumeClaimTemplates:
+    - metadata: {name: visits}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 128Mi}

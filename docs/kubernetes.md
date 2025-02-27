@@ -127,3 +127,61 @@ manual. Review the dev diff, sync and verify before promoting the same digests
 to production. Revert the promotion commit in Git after any emergency rollback.
 See [release verification](releases.md) for image provenance. No shared
 production cluster is connected to this repository.
+
+## Why three healthy replicas can give three different totals
+
+`make cluster` also installs an isolated [experiment chart](../experiments/replicas)
+on the same Linux amd64 kind node. It keeps the release chart's single writer
+intact. Each experimental Flask pod owns one claim. A client reaches them
+individually through the headless Service at `counters-0.counters:5000`,
+`counters-1.counters:5000` and `counters-2.counters:5000`.
+
+1. The [pre-install hook](../experiments/replicas/templates/hooks.yaml)
+   checks the existing Go service. The post-install hook waits for a new
+   Flask endpoint. A bounded retry handles the delay before DNS sees a ready
+   endpoint. Helm deletes successful probes.
+2. A [library chart](../experiments/replicas/charts/runtime/templates/_policy.tpl)
+   shares a non-root runtime policy between hooks, initializers and servers.
+   The [StatefulSet](../experiments/replicas/templates/counters.yaml) starts
+   three pods in parallel. Inside each pod the initializers run in order.
+3. BusyBox downloads the skyline from Go with `wget`. Python checks its digest
+   against a mounted [JSON file](../experiments/replicas/files/config.json).
+   A final initializer records the pod identity. The application gets its
+   database path from a second ConfigMap key through the environment.
+4. The client sends one, two and three page requests to the respective pods.
+   The two updates below change a revision label on the pod template.
+
+| Checkpoint | Pod revisions in ordinal order | Visits |
+| --- | --- | --- |
+| First install | initial, initial, initial | 1, 2, 3 |
+| OnDelete after updating the template | initial, initial, initial | No replacement |
+| After removing pod 1 | initial, next, initial | 1, 2, 3 |
+| RollingUpdate complete | final, final, final | 1, 2, 3 |
+
+In the local run, each pod verified a 3,239-byte asset. The counters survived
+replacement and stayed independent. A request to a load-balanced replica
+could therefore show a lower total than the previous request. That observation
+motivates the [storage decision](decisions/001-storage.md).
+
+### Inspect raw resources and cluster load
+
+`make chart` renders three files under `build/`. Compare `clock.yaml` and
+`counters.yaml` for the different Service selectors, storage and update
+policies. The [original handwritten resources](https://github.com/Ali12hamdan/devops-delivery-platform/tree/8af0c7fc786dd7c7347e7547260d50ac11567769/k8s)
+show how the Services, Deployments and Ingress were first composed.
+
+For an interactive cluster with kube-prometheus-stack installed, enable
+`monitoring.enabled` and set `monitoring.labels.release` to match the
+Prometheus selector. Use these queries in Grafana Explore, adjusting the
+namespace and job labels to your installation.
+
+| Signal | PromQL |
+| --- | --- |
+| Running pods | `sum(kube_pod_status_phase{namespace="default",phase="Running"})` |
+| Container memory by pod | `sum by (pod) (container_memory_working_set_bytes{namespace="default",container!="",container!="POD"})` |
+| CPU cores by pod | `sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="default",container!="",container!="POD"}[5m]))` |
+
+The [original cluster dashboard report](https://github.com/Ali12hamdan/devops-delivery-platform/blob/2d4345b3f7619ab0a6b5de64f6571be0e810329b/k8s/15.md)
+records 18 running pods and 29 running containers. These figures describe
+that cluster. The kind check uses Kubernetes readiness and HTTP requests
+and does not install a monitoring operator.

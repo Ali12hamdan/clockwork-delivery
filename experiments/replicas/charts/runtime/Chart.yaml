@@ -1,0 +1,5 @@
+apiVersion: v2
+name: runtime
+description: Non-root policy for probes, initializers and counters
+version: 0.1.0
+type: library

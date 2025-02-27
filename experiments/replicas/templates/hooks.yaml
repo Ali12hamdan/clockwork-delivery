@@ -1,0 +1,28 @@
+{{- range $phase := list "pre-install" "post-install" }}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ $.Release.Name }}-{{ $phase }}
+  annotations:
+    helm.sh/hook: {{ $phase }}
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 90
+  {{- include "runtime.pod" $ | nindent 2 }}
+  containers:
+    - name: probe
+      image: clockwork-wget:local
+      {{- include "runtime.container" $ | nindent 6 }}
+      command: [sh, -ec]
+      args:
+        - |
+          until wget -qO- -T 3 "$1"; do sleep 2; done
+        - probe
+        {{- if eq $phase "pre-install" }}
+        - http://clock-go/healthz
+        {{- else }}
+        - http://{{ $.Release.Name }}:5000/healthz
+        {{- end }}
+{{- end }}

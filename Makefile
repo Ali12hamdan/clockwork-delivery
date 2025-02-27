@@ -61,11 +61,13 @@ render: ## Export plain Kubernetes manifests without test hooks
 
 chart: render ## Validate local and production chart profiles
 	helm lint deploy/chart --strict
+	helm lint experiments/replicas --strict
+	helm template counters experiments/replicas > build/counters.yaml
 	helm lint deploy/chart --strict -f deploy/chart/values-prod.yaml
 	helm template clock deploy/chart -f deploy/chart/values-prod.yaml \
 		--set ingress.enabled=true,vault.enabled=true,vault.role=demo,vault.path=kv/data/demo \
 		> build/production.yaml
-	kubeconform -strict -summary -kubernetes-version 1.35.0 build/clock.yaml build/production.yaml
+	kubeconform -strict -summary -kubernetes-version 1.35.0 build/clock.yaml build/production.yaml build/counters.yaml
 
 .PHONY: cluster
 cluster: ## Run the Helm test and replace a pod in a disposable kind cluster

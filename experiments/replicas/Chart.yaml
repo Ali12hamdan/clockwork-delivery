@@ -1,0 +1,7 @@
+apiVersion: v2
+name: replicas
+description: Measure independent counters and Kubernetes update strategies
+version: 0.1.0
+dependencies:
+  - name: runtime
+    version: 0.1.0
