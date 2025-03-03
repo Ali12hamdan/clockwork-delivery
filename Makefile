@@ -103,3 +103,7 @@ benchmark: ## Run three local k6 trials of both time APIs
 gitops: ## Sync, scale and roll back using Argo CD Core in a temporary kind cluster
 	docker compose build
 	./scripts/gitops.sh
+
+.PHONY: recovery
+recovery: ## Stop the local Go service, verify the alert, then restore it
+	$(PYTHON) scripts/recovery.py
