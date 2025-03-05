@@ -122,3 +122,8 @@ release-up: ## Start the verified GHCR images by digest without building locally
 .PHONY: images
 images: ## Compare the same Go binary in scratch and distroless containers
 	./scripts/images.sh
+
+.PHONY: secrets
+secrets: ## Verify SOPS and live Vault injection in a disposable kind cluster
+	docker compose build
+	./scripts/secrets.sh

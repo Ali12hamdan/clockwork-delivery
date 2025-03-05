@@ -28,3 +28,12 @@ if [[ "${1:-}" == argo ]]; then
     ba0626c66c1edb9f2e0b19ed3bae641c9994c915abb586e3ff226a58bd19034b
   chmod +x argocd
 fi
+
+if [[ "${1:-}" == secrets ]]; then
+  download https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64 sops \
+    775f1384d55decfad228e7196a3f683791914f92a473f78fc47700531c29dfef
+  download https://github.com/FiloSottile/age/releases/download/v1.3.1/age-v1.3.1-linux-amd64.tar.gz age.tgz \
+    bdc69c09cbdd6cf8b1f333d372a1f58247b3a33146406333e30c0f26e8f51377
+  tar -xzf age.tgz --strip-components=1 age/age-keygen
+  chmod +x sops age-keygen
+fi
