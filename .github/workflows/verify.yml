@@ -52,6 +52,13 @@ jobs:
       - run: make ansible terraform
       - run: pipx install checkov==3.4.20
       - run: make policy
+      - name: Apply, probe and destroy the Docker root on this runner
+        working-directory: infra/terraform/docker
+        run: |
+          trap 'terraform destroy -input=false -auto-approve' EXIT
+          terraform apply -input=false -auto-approve
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8081/api/time |
+            python -c 'import json, sys; assert json.load(sys.stdin)["service"] == "go"' 
 
   containers:
     runs-on: ubuntu-24.04

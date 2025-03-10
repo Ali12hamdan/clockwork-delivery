@@ -57,3 +57,15 @@ For AWS discovery, [the optional EC2 inventory](../infra/ansible/inventory/clock
 requires the `amazon.aws` collection, boto3 and read access to EC2 inventory.
 It selects running instances tagged `Project=moscow-clock` in `us-east-1`.
 Match the region to your plan and verify the host list before using it.
+
+## Docker lifecycle
+
+The infrastructure job also performs a real apply and destroy on a disposable
+runner using only the Docker root. A local validation created the image and
+container, fetched `/api/time` on loopback and destroyed both resources. The
+Go response identified `Europe/Moscow`. The image is cached separately under
+`clockwork-go:terraform`. AWS and GitHub plans remain mocked.
+
+If a local Docker builder cannot reach the Go module proxy through its default
+network, `TF_VAR_build_network=host` is an optional Linux build setting for a
+trusted build context. It has no effect on the running container's port binding.

@@ -17,12 +17,19 @@ variable "port" {
   }
 }
 
+variable "build_network" {
+  description = "Optional network for the build steps only. The runtime binds to loopback."
+  type        = string
+  default     = null
+}
+
 resource "docker_image" "clock" {
-  name         = "clockwork-go:local"
+  name         = "clockwork-go:terraform"
   keep_locally = true
   build {
-    context    = abspath("${path.module}/../../../services")
-    dockerfile = "go/Dockerfile"
+    context      = abspath("${path.module}/../../../services")
+    dockerfile   = "go/Dockerfile"
+    network_mode = var.build_network
   }
   triggers = {
     source = sha256(join("", [for file in sort(tolist(setunion(
