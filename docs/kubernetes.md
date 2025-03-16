@@ -185,3 +185,24 @@ The [original cluster dashboard report](https://github.com/Ali12hamdan/devops-de
 records 18 running pods and 29 running containers. These figures describe
 that cluster. The kind check uses Kubernetes readiness and HTTP requests
 and does not install a monitoring operator.
+
+## Rollback and drift are different tests
+
+The final phase of `make gitops` enables `automated.selfHeal` on the temporary
+application after the rollback. It changes the live Deployment's desired
+replica count with kubectl and waits for Argo CD to restore it. The script
+issues no sync during this phase. Pruning stays disabled.
+
+| Action | Observation in the local rehearsal |
+| --- | --- |
+| Roll back the previous Helm override | Two ready Go replicas returned to one. The visit count stayed at one. |
+| Change live desired replicas from one to three | Argo CD restored the declared count of one. The Deployment reported ready and the visit count stayed at one. |
+
+This measures correction of a configuration change. It makes no claim that
+three replicas became ready before reconciliation. Kubernetes itself handles
+a deleted pod when the Deployment specification has not changed.
+
+The [original sync experiment](https://github.com/Ali12hamdan/devops-delivery-platform/blob/dcecfee6d82f6a64594d7b4e73f8758e1992533c/k8s/13.md)
+examined both events. Its production manifest enabled automatic sync.
+The current rehearsal explicitly enables self-healing while the published
+development and production ApplicationSet retains manual approval.

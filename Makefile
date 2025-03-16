@@ -103,7 +103,7 @@ benchmark: ## Run three local k6 trials of both time APIs
 	done
 
 .PHONY: gitops
-gitops: ## Sync, scale and roll back using Argo CD Core in a temporary kind cluster
+gitops: ## Exercise Argo CD rollback and automatic drift correction in kind
 	docker compose build
 	./scripts/gitops.sh
 

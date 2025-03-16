@@ -111,3 +111,15 @@ after=$(visit visits)
 test "$before" = "$after"
 visit api/compare
 echo "Argo CD rollback succeeded. Visits before $before and after $after"
+
+# Enable self-healing only after the manual history rollback. An automated
+# application cannot be rolled back directly with the Argo CD CLI.
+kubectl -n argocd patch application trial --type=merge \
+  -p '{"spec":{"syncPolicy":{"automated":{"selfHeal":true,"prune":false}}}}'
+kubectl -n rehearsal scale deployment/trial-go --current-replicas=1 --replicas=3
+echo "Introduced drift: Go requested replicas changed from 1 to 3"
+kubectl -n rehearsal wait --for='jsonpath={.spec.replicas}=1' deployment/trial-go --timeout=150s
+argo wait trial --health --sync --timeout 120
+wait_for_go 1
+test "$(visit visits)" = "$before"
+echo "Argo CD restored the declared replica count without a manual sync"
