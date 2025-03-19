@@ -1,7 +1,8 @@
-# Supply images from your own registry for a remote cluster.
 python:
+  image: ghcr.io/ali12hamdan/clockwork-delivery-python:v1.0.0
   storage: 5Gi
 go:
+  image: ghcr.io/ali12hamdan/clockwork-delivery-go:v1.0.0
   replicas: 2
   autoscaling:
     enabled: true

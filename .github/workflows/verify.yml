@@ -58,7 +58,7 @@ jobs:
           trap 'terraform destroy -input=false -auto-approve' EXIT
           terraform apply -input=false -auto-approve
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8081/api/time |
-            python -c 'import json, sys; assert json.load(sys.stdin)["service"] == "go"' 
+            python -c 'import json, sys; assert json.load(sys.stdin)["service"] == "go"'
 
   containers:
     runs-on: ubuntu-24.04

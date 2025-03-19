@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Require successful verification on main for this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          status=$(gh run list --workflow verify.yml --branch main --event push \
+            --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')
+          test "$status" = success
+      - run: bash .github/scripts/trivy.sh
+      - name: Build once, then test and scan the release images
+        run: |
+          for service in python go; do
+            docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              --label "org.opencontainers.image.version=$GITHUB_REF_NAME" \
+              --tag "clockwork-$service:local" -f "services/$service/Dockerfile" services
+          done
+          docker compose up --wait --no-build
+          make smoke scan
+          docker compose down
+      - name: Push to GHCR and attach portable images and SBOMs
+        run: bash .github/scripts/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

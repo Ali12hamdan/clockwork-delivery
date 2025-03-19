@@ -1,5 +1,7 @@
 # A small claim for a disposable development cluster.
 python:
+  image: ghcr.io/ali12hamdan/clockwork-delivery-python:v1.0.0
   storage: 256Mi
 go:
+  image: ghcr.io/ali12hamdan/clockwork-delivery-go:v1.0.0
   replicas: 1
