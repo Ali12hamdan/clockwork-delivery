@@ -107,3 +107,7 @@ gitops: ## Sync, scale and roll back using Argo CD Core in a temporary kind clus
 .PHONY: recovery
 recovery: ## Stop the local Go service, verify the alert, then restore it
 	$(PYTHON) scripts/recovery.py
+
+.PHONY: site
+site: ## Assemble the interactive demo and measured results for GitHub Pages
+	$(PYTHON) scripts/site.py

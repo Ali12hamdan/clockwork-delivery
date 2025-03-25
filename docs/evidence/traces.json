@@ -1,0 +1,65 @@
+[
+  {
+    "trace": "e20d00b5941ac2606c4574ba1c01d79d",
+    "spans": [
+      {
+        "service": "clock-python",
+        "name": "GET /api/compare",
+        "offset": 0,
+        "duration": 2087
+      },
+      {
+        "service": "clock-python",
+        "name": "request Go time",
+        "offset": 126,
+        "duration": 1900
+      },
+      {
+        "service": "clock-go",
+        "name": "GET /api/time",
+        "offset": 1361,
+        "duration": 35
+      }
+    ]
+  },
+  {
+    "trace": "c328fe2ed516a9fcdd9e774c4b194bfe",
+    "spans": [
+      {
+        "service": "clock-python",
+        "name": "GET /api/compare",
+        "offset": 0,
+        "duration": 8132
+      },
+      {
+        "service": "clock-python",
+        "name": "request Go time",
+        "offset": 96,
+        "duration": 7928
+      }
+    ]
+  },
+  {
+    "trace": "c29eda0a48d51e69518302691780347d",
+    "spans": [
+      {
+        "service": "clock-python",
+        "name": "GET /api/compare",
+        "offset": 0,
+        "duration": 1968
+      },
+      {
+        "service": "clock-python",
+        "name": "request Go time",
+        "offset": 105,
+        "duration": 1817
+      },
+      {
+        "service": "clock-go",
+        "name": "GET /api/time",
+        "offset": 1396,
+        "duration": 45
+      }
+    ]
+  }
+]

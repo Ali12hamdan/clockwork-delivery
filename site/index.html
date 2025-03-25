@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>Clockwork Delivery · Ali Hamdan</title>
+  <meta name="description" content="Follow one request through Flask and Go. Explore real traces from an outage, API latency measurements and an Argo CD rollback.">
+  <meta property="og:title" content="Clockwork Delivery · Ali Hamdan">
+  <meta property="og:description" content="Explore traces from a real recovery drill and the deployment behind a Moscow clock.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ali12hamdan.github.io/clockwork-delivery/">
+  <meta property="og:image" content="https://ali12hamdan.github.io/clockwork-delivery/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="evidence.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="row wrap">
+    <a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt=""> Clockwork Delivery</a>
+    <nav><a href="#trace">Traces</a><a href="#performance">Benchmarks</a><a href="#deploy">Deployment</a></nav>
+    <a class="source" href="https://github.com/Ali12hamdan/clockwork-delivery">GitHub ↗</a>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div>
+        <div class="label"><b></b> A systems project by Ali Hamdan</div>
+        <h1>One clock.<br>Two services.</h1>
+        <p>Flask counts visits. Go scales independently. See what happens to a request when one service goes down.</p>
+        <div class="actions"><a class="button" href="#trace">Explore a trace ↓</a><a href="https://github.com/Ali12hamdan/clockwork-delivery#run-locally">Run locally ↗</a></div>
+      </div>
+      <div class="clock">
+        <div class="row"><strong>Moscow</strong><span>UTC +03</span></div>
+        <time id="clock">--:--:--</time>
+        <div id="day"></div>
+        <img src="moscow.svg" alt="Moscow skyline at sunset">
+        <div class="row base"><span><i></i> Live browser clock</span><button id="switch" type="button" aria-pressed="false">12-hour</button></div>
+      </div>
+    </section>
+    <section class="dark" id="trace">
+      <div class="wrap">
+        <div class="label">01 &nbsp; / &nbsp; OpenTelemetry + Jaeger</div>
+        <div class="row heading">
+          <h2>Follow a request</h2>
+          <div class="choice" role="group" aria-label="Trace state">
+            <button type="button" aria-pressed="true">Healthy</button>
+            <button type="button" aria-pressed="false">Go offline</button>
+            <button type="button" aria-pressed="false">Recovered</button>
+          </div>
+        </div>
+        <p>Switch between three recorded traces from the same outage drill. Each bar shows when a span started and how long it ran.</p>
+        <div class="waterfall">
+          <div class="row mono"><span>GET /api/compare</span><strong id="status"></strong></div>
+          <div id="spans"></div>
+          <div class="row fine"><span id="trace-id"></span><span>Relative duration</span></div>
+        </div>
+        <p id="insight" aria-live="polite"></p>
+        <a href="https://github.com/Ali12hamdan/clockwork-delivery/blob/main/docs/incidents/dependency-outage.md">Read the incident timeline ↗</a>
+      </div>
+    </section>
+    <section id="performance" class="wrap">
+      <div class="label">02 &nbsp; / &nbsp; k6 load test</div>
+      <div class="row heading">
+        <h2>Time to respond</h2>
+        <div class="choice" role="group" aria-label="Latency percentile">
+          <button type="button" aria-pressed="false">Median</button>
+          <button type="button" aria-pressed="true">p95</button>
+          <button type="button" aria-pressed="false">p99</button>
+        </div>
+      </div>
+      <p>Three 30-second trials sent 20 pairs of requests each second to the local <code>/api/time</code> endpoints. All <strong id="requests"></strong> responses passed.</p>
+      <div id="results" aria-live="polite"></div>
+      <p id="explain"></p>
+      <a href="https://github.com/Ali12hamdan/clockwork-delivery/blob/main/benchmarks/results.md">See the test setup and raw results ↗</a>
+    </section>
+    <section id="deploy" class="wrap">
+      <div class="label">03 &nbsp; / &nbsp; Kubernetes + Argo CD</div>
+      <h2>A rollback that kept the data</h2>
+      <p>The release rehearsal ran in a disposable cluster. A Helm override changed the number of Go replicas. Argo CD restored the previous configuration, and the Flask visit count stayed at one.</p>
+      <ol>
+        <li><span>01 / SYNC</span><strong>1 replica</strong>Save the Argo CD history ID and record a Flask visit.</li>
+        <li><span>02 / SCALE</span><strong>2 replicas</strong>Wait for both Go pods to report ready.</li>
+        <li><span>03 / ROLLBACK</span><strong>1 replica</strong>Check the visit count and compare both clocks again.</li>
+      </ol>
+      <div class="actions"><a class="button" href="https://github.com/Ali12hamdan/clockwork-delivery/actions/workflows/verify.yml">View CI runs ↗</a><a href="https://github.com/Ali12hamdan/clockwork-delivery/releases">Get the release ↗</a></div>
+    </section>
+  </main>
+  <footer class="wrap row"><span>Clockwork Delivery &nbsp; / &nbsp; Ali Hamdan</span><a href="https://github.com/Ali12hamdan">GitHub profile ↗</a></footer>
+</body>
+</html>
