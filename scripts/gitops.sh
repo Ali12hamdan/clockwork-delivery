@@ -16,7 +16,15 @@ kind create cluster --name "$cluster" --kubeconfig "$KUBECONFIG" --wait 120s
 argo_image=quay.io/argoproj/argocd:v3.6.7
 redis_image=public.ecr.aws/docker/library/redis:8.10.1-alpine
 docker pull "$argo_image"
-docker pull "$redis_image"
+# Both registries carry the same official image. Keep the upstream manifest's
+# name inside kind, even when one registry rate-limits the hosted runner.
+digest=sha256:ef216d85ec44f4fdf7c0e6df2d1757a4734ed32fbb278cabd3181b5a27353b79
+source="docker.io/library/redis@$digest"
+if ! docker pull "$source"; then
+  source="public.ecr.aws/docker/library/redis@$digest"
+  docker pull "$source"
+fi
+docker tag "$source" "$redis_image"
 docker save "$argo_image" "$redis_image" clockwork-go:local clockwork-python:local |
   docker exec -i "$cluster-control-plane" ctr -n k8s.io images import --platform linux/amd64 -
 
