@@ -111,3 +111,7 @@ recovery: ## Stop the local Go service, verify the alert, then restore it
 .PHONY: site
 site: ## Assemble the interactive demo and measured results for GitHub Pages
 	$(PYTHON) scripts/site.py
+
+.PHONY: release-up
+release-up: ## Start the verified GHCR images by digest without building locally
+	docker compose -f compose.yaml -f compose.release.yaml up --no-build --pull always --wait --wait-timeout 90
