@@ -156,3 +156,31 @@ to read container logs across the host. This setup limits forwarding to the
 two services. Each monitoring container uses Docker's local driver with
 three 10 MB files for diagnostics. Alloy's metrics listener stays on the
 Compose network.
+
+## Retrieve the site through a second node
+
+Run `make peers`. The [gateway experiment](../scripts/peers.sh) first runs
+the offline check and then starts two new Kubo nodes on an internal Docker
+network. There are no published ports or public bootstrap peers. Only the
+origin receives the files. The reader connects to that one peer and fetches
+every file through its own loopback HTTP gateway.
+
+| Observation | Local run |
+| --- | --- |
+| Connected peers seen by the reader | 1 |
+| Responses identical to the originals | 4 of 4 |
+| Reader traffic including protocol overhead | 8.5 kB in, 2.3 kB out |
+
+Both builds produced the following CID for this version of the assets.
+
+```text
+bafybeidquezhk7eoo3stf26vrjmxotfy2ot654kviifbxrznkjesuuuzuq
+```
+
+Traffic varies with timing and peer negotiation. Changing a file can change
+the CID. The script discards both repositories on exit.
+
+The [earlier gateway investigation](https://github.com/Ali12hamdan/devops-delivery-platform/blob/25867c901d4078ab436ee287595c6fdeaf8fe509/ipfs/submission2.md)
+documented a Web UI upload, peer inspection, bandwidth and public gateway
+access. No Fleek deployment record was available. The local CID proves
+content identity and carries no guarantee of public availability.

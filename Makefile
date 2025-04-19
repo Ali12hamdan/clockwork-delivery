@@ -127,3 +127,7 @@ images: ## Compare the same Go binary in scratch and distroless containers
 secrets: ## Verify SOPS and live Vault injection in a disposable kind cluster
 	docker compose build
 	./scripts/secrets.sh
+
+.PHONY: peers
+peers: ipfs ## Transfer the offline site between two isolated Kubo nodes
+	./scripts/peers.sh
