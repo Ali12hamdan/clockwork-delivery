@@ -131,3 +131,10 @@ secrets: ## Verify SOPS and live Vault injection in a disposable kind cluster
 .PHONY: peers
 peers: ipfs ## Transfer the offline site between two isolated Kubo nodes
 	./scripts/peers.sh
+
+.PHONY: yandex
+yandex: ## Test a private Yandex Cloud host plan with a mocked provider
+	terraform -chdir=experiments/yandex fmt -check
+	terraform -chdir=experiments/yandex init -input=false -backend=false -lockfile=readonly
+	terraform -chdir=experiments/yandex validate
+	terraform -chdir=experiments/yandex test

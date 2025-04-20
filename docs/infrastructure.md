@@ -106,3 +106,17 @@ been omitted.
 The original host role also configured Docker users and daemon settings.
 The current play uses privilege escalation for deployment and leaves user
 group membership under the operator's control.
+
+## Compare a Yandex Cloud host plan
+
+I found no verifiable Yandex deployment in the original records. The
+[companion example](../experiments/yandex/main.tf) is a new plan exercise.
+It asks how the private-interface requirement would translate from AWS to
+a different provider.
+
+Run `make yandex` with Terraform 1.13.5. The provider schema is real and the
+[test provider](../experiments/yandex/host.tftest.hcl) is mocked. One case
+checks the subnet, security group, NAT and IPv6 settings. The second confirms
+that an empty group ID fails input validation. Both passed locally. The tests
+make no cloud changes. They cannot establish account permissions, regional
+availability or network reachability.
