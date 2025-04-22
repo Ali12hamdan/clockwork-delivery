@@ -1,6 +1,6 @@
 # Running and observing the clocks
 
-The fastest path uses GNU Make, Docker with Compose v2 or newer and Python 3.12
+The local stack uses GNU Make, Docker with Compose v2 or newer and Python 3.12
 with a timezone database. Run these commands from the repository root. The
 services bind to loopback. A first build needs internet access to pull images
 and Python packages.
@@ -16,7 +16,7 @@ Open [Flask](http://127.0.0.1:5000), [Go](http://127.0.0.1:8080),
 [Grafana](http://127.0.0.1:3000/d/moscow-clock) or
 [Prometheus](http://127.0.0.1:9090/targets). If an application port is occupied,
 export `PYTHON_PORT` or `GO_PORT` before starting the stack. The monitoring
-overlay also reserves ports 3000, 9090 and UDP 1514.
+overlay also reserves ports 3000, 9090 and UDP 1514, plus 16686 for Jaeger.
 
 ![Live API, persistent visits and monitoring checks](images/demo.gif)
 
@@ -33,7 +33,7 @@ for readability.
 | `GET /api/time` | JSON | JSON | Reads the server clock |
 | `GET /healthz` | JSON | JSON | Checks HTTP availability |
 | `GET /metrics` | Prometheus text | Prometheus text | Reads the process counter |
-| `GET /visits` | JSON | 404 | Reads Flask's persistent total |
+| `GET /api/compare` | JSON with trace ID | 404 | Fetches Go time and compares samples |\n| `GET /visits` | JSON | 404 | Reads Flask's persistent total |
 
 The HTML contains a server-rendered time in `Europe/Moscow`. JavaScript advances
 that sample using elapsed time. Reloading fetches a new sample. The visit
@@ -51,6 +51,18 @@ after a process restart. SQLite retains the Flask total in a named volume.
 One Gunicorn process uses four threads and a transaction per visit. A
 concurrency test checks that forty requests across eight threads lose no updates.
 Run `make smoke` without competing page views because it checks exact deltas.
+
+## Trace a comparison
+
+With the monitoring stack running, call `curl -fsS localhost:5000/api/compare`.
+The JSON returns two independently sampled times and a `trace_id`. The clock
+can cross a second between samples. Search for the ID at
+[Jaeger](http://127.0.0.1:16686) or run `python3 scripts/check_trace.py`
+for a verified direct link. Allow a few seconds for the batch exporters.
+
+The [interactive replay](https://ali12hamdan.github.io/clockwork-delivery/#trace)
+uses real durations from the outage drill. The [recordings](evidence/traces.json)
+contain only IDs, service names, span names and relative microsecond timings.
 
 ## Read the dashboard
 
@@ -76,12 +88,13 @@ Use the stack on a trusted workstation with a local Docker daemon.
 
 ## Try a failure and recover
 
-With the monitoring stack running, stop the Go container with
+Run `make recovery` to repeat the [timed outage](incidents/dependency-outage.md)
+on the local monitoring stack. For a manual exercise, stop the Go container with
 `docker compose stop go`. Check the [targets](http://127.0.0.1:9090/targets)
 and [alerts](http://127.0.0.1:9090/alerts). After one minute of missed
 scrapes, `ClockUnavailable` fires. It tracks scrape reachability. No external
 notifications are configured. Run `make observe telemetry` to recover and
-verify both data sources.
+verify the metrics, logs and distributed trace.
 
 Use `make down` to stop both profiles. The visit volume remains available for
 the next start. Treat the monitoring data as disposable.
@@ -102,6 +115,13 @@ make lint test
 Both services resolve their shared assets relative to their service directory.
 The direct Go server listens on all interfaces. Prefer Compose for loopback-only
 access. The direct Flask run stores visits under `services/python/data/`.
+
+## Preview the public site
+
+Run `make site` followed by `python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site-public`.
+The clock runs in the browser. The interactive views use stored k6 measurements
+and sanitized traces. The [Pages workflow](../.github/workflows/pages.yml)
+deploys only this static directory. It exposes no collector or admin endpoint.
 
 ## Verify the IPFS edition
 

@@ -92,13 +92,38 @@ volumes.
   The clock has no need to read or display the injected file. This option
   enables service account token mounting for that workload only.
 
-## GitOps
+## GitOps and rollback
 
-[The ApplicationSet](../deploy/argocd.yaml) generates `clock-dev` and
-`clock-prod` with separate namespaces and values files. Both track `main`.
-Synchronization is manual. Review the project permissions, storage class,
-image references and diff before syncing. For remote clusters, make both
-images available in a registry and override `python.image` and `go.image` in
-the relevant values files with immutable references. The default local tags
-work in kind after `kind load`. The workflow never publishes images or deploys
-to an external cluster.
+Use `make gitops` on Linux amd64 with Docker, Git, curl, kind, kubectl and
+the Argo CD 3.6.7 CLI. See [the installer](../.github/scripts/kube-tools.sh)
+for the versions used on the GitHub runner. The [rehearsal](../scripts/gitops.sh)
+builds local images and installs Argo CD Core into its own disposable cluster.
+Main-branch CI reads this public repository at the exact tested Git revision.
+Other runs serve a temporary read-only mirror on the Docker kind bridge
+using port 19418. Run from a public checkout with a clean working tree.
+
+1. Sync the chart and wait for one healthy Go replica and the Flask StatefulSet.
+2. Save the Argo CD deployment history ID and record one Flask visit.
+3. Override `go.replicas`, sync, then wait for two ready Go pods.
+4. Roll back to the saved history ID. Remove the override so the declared
+   source also points to the restored configuration.
+5. Check that the visit count is unchanged and that both clocks still answer.
+
+The [first hosted rehearsal](https://github.com/Ali12hamdan/clockwork-delivery/actions/runs/52536651817)
+completed all five steps. The test only changes a replica count. A data
+migration would need its own recovery procedure.
+
+## Environment promotion
+
+The [ApplicationSet](../deploy/argocd.yaml) generates `clock-dev` and
+`clock-prod` in separate namespaces. Both track `main`. Their
+[development](../deploy/chart/values-dev.yaml) and
+[production](../deploy/chart/values-prod.yaml) files select release images
+by digest. The chart defaults remain local for the isolated tests above.
+
+For an existing Argo CD installation, review the project permissions, storage
+class and destination before applying the ApplicationSet. Synchronization is
+manual. Review the dev diff, sync and verify before promoting the same digests
+to production. Revert the promotion commit in Git after any emergency rollback.
+See [release verification](releases.md) for image provenance. No shared
+production cluster is connected to this repository.
