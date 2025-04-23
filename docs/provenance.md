@@ -3,7 +3,7 @@
 Clockwork Delivery is a standalone continuation of
 [Ali Hamdan’s consolidated implementation](https://github.com/Ali12hamdan/devops-delivery-platform/tree/03e0b7c3dc6a7eaba74b38f209e37c0b8794b534).
 The [original fork](https://github.com/Ali12hamdan/devops-delivery-platform)
-retains its upstream history, the original branches and their reviews.
+retains its upstream history, the original branches and pull requests.
 
 This repository starts from a snapshot. Its commit dates were deliberately
 arranged across January–April 2025 for presentation. They do not represent
@@ -21,13 +21,22 @@ runs and release records for the original work and verification times.
 | [lab7 · 1deea8e](https://github.com/Ali12hamdan/devops-delivery-platform/tree/1deea8e43b612f662c4824ab11c0ca69dfc42e04) | Promtail, Loki and Grafana | [Alloy log collector](../observability/config.alloy) |
 | [lab8 · 76f94e5](https://github.com/Ali12hamdan/devops-delivery-platform/tree/76f94e5ea35be687026321a25dcf7e5f165575fb) | Prometheus scrapes and visit tracking | [Scrape targets](../observability/prometheus.yml) and [dashboard](../observability/clock.json) |
 | [lab9 · 8af0c7f](https://github.com/Ali12hamdan/devops-delivery-platform/tree/8af0c7fc786dd7c7347e7547260d50ac11567769) | Go and Flask Deployments, Services and Ingress | [Go service](../services/go/main.go) and [network templates](../deploy/chart/templates/network.yaml) |
-| [lab10 · 450d70b](https://github.com/Ali12hamdan/devops-delivery-platform/tree/450d70ba674a604fbdf46db8b58597eabc5a2569) | Helm packaging and reusable templates | [Chart helpers](../deploy/chart/templates/_helpers.tpl) |
-| [lab11 · 9084e4b](https://github.com/Ali12hamdan/devops-delivery-platform/tree/9084e4b3a9086c0b6378009f874db0aa1590e006) | Secret handling and Vault injection | [Optional Vault annotations](../deploy/chart/templates/python.yaml) |
-| [lab12 · 317b617](https://github.com/Ali12hamdan/devops-delivery-platform/tree/317b61706ba3a518e423c184c3e4489ee1708251) | ConfigMaps and environment configuration | [Visit database configuration](../deploy/chart/templates/python.yaml) |
-| [lab13 · dcecfee](https://github.com/Ali12hamdan/devops-delivery-platform/tree/dcecfee6d82f6a64594d7b4e73f8758e1992533c) | Argo CD development and production environments | [ApplicationSet](../deploy/argocd.yaml) |
+| [lab10 · 450d70b](https://github.com/Ali12hamdan/devops-delivery-platform/tree/450d70ba674a604fbdf46db8b58597eabc5a2569) | Helm packaging and reusable templates | [Hooks and library chart](../experiments/replicas) |
+| [lab11 · 9084e4b](https://github.com/Ali12hamdan/devops-delivery-platform/tree/9084e4b3a9086c0b6378009f874db0aa1590e006) | Secret handling and Vault injection | [Injected file verification](secret-delivery.md) |
+| [lab12 · 317b617](https://github.com/Ali12hamdan/devops-delivery-platform/tree/317b61706ba3a518e423c184c3e4489ee1708251) | ConfigMaps and environment configuration | [File and environment configuration](../experiments/replicas/templates/counters.yaml) |
+| [lab13 · dcecfee](https://github.com/Ali12hamdan/devops-delivery-platform/tree/dcecfee6d82f6a64594d7b4e73f8758e1992533c) | Argo CD development and production environments | [ApplicationSet](../deploy/argocd.yaml) and [drift correction](../scripts/gitops.sh) |
 | [lab14 · a354c63](https://github.com/Ali12hamdan/devops-delivery-platform/tree/a354c637bbc4936d89f88d2e58cd0218a87ed1c7) | StatefulSets and volume persistence | [Pod replacement test](../scripts/cluster.sh) |
-| [lab15 · 2d4345b](https://github.com/Ali12hamdan/devops-delivery-platform/tree/2d4345b3f7619ab0a6b5de64f6571be0e810329b) | Cluster monitoring | [ServiceMonitor](../deploy/chart/templates/network.yaml) and [storage check](../deploy/chart/templates/python.yaml) |
-| [lab16 · 25867c9](https://github.com/Ali12hamdan/devops-delivery-platform/tree/25867c901d4078ab436ee287595c6fdeaf8fe509) | IPFS node and content addressing | [Offline clock](../deploy/ipfs) and [retrieval check](../scripts/ipfs.sh) |
+| [lab15 · 2d4345b](https://github.com/Ali12hamdan/devops-delivery-platform/tree/2d4345b3f7619ab0a6b5de64f6571be0e810329b) | Cluster monitoring | [ServiceMonitor](../deploy/chart/templates/network.yaml) and [initialization chain](../experiments/replicas/templates/counters.yaml) |
+| [lab16 · 25867c9](https://github.com/Ali12hamdan/devops-delivery-platform/tree/25867c901d4078ab436ee287595c6fdeaf8fe509) | IPFS node and content addressing | [Offline clock](../deploy/ipfs) and [gateway transfer](../scripts/peers.sh) |
+
+## Reproductions and additions
+
+The [engineering walkthroughs](engineering.md) distinguish archived records
+from new checks. The distroless comparison, isolated IPFS transfer, Vault
+test, ordered file download and Yandex mock plans were run during this
+extension. Earlier records do not establish a Yandex Cloud deployment,
+an init-container download or a deployment to Fleek. The portfolio presents
+no historical completion claim for those steps.
 
 ## What changed during consolidation
 
@@ -36,9 +45,10 @@ runs and release records for the original work and verification times.
   never add page views.
 - A SQLite transaction replaces the read-modify-write text file. The Go
   server uses an atomic counter and embedded timezone data.
-- The single chart replaces parallel charts and hand-maintained copies of
+- The release chart replaces parallel charts and hand-maintained copies of
   rendered manifests. The deployment roles use the same Compose definition
-  as local development.
+  as local development. The separate replica experiment runs only in a
+  disposable cluster.
 - The new branch excludes account screenshots, old state files, provider
   binaries, local visit data and encrypted sample payloads. Treat the older
   snapshots as historical records. They remain intact for review.

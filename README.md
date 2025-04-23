@@ -12,7 +12,7 @@ compare their clocks. During a controlled outage, that comparison returned
 502 while Flask's own clock stayed available.
 
 [**Explore the live demo**](https://ali12hamdan.github.io/clockwork-delivery/) ·
-[Replay the outage](https://ali12hamdan.github.io/clockwork-delivery/#trace) ·
+[**16 engineering walkthroughs**](docs/engineering.md) ·
 [Download the release](https://github.com/Ali12hamdan/clockwork-delivery/releases/latest)
 
 The public demo runs a browser clock and replays recorded traces and measurements.
@@ -26,6 +26,19 @@ Run the stack locally to send live requests and inspect the resulting telemetry.
 | [Dependency outage](docs/incidents/dependency-outage.md) | The alert fired after 71.5 s. The comparison recovered at 71.9 s and the alert cleared at 81.9 s. | `make recovery` |
 | [Three k6 trials](benchmarks/results.md) | 3,606 valid local API responses and zero dropped iterations at 20 request pairs per second. | `make benchmark` |
 | [Storage durability](docs/kubernetes.md) | A new Python pod read the same visit count from its persistent volume. | `make cluster` |
+
+## Engineering walkthroughs
+
+Explore [all 16 design questions](docs/engineering.md) with the original
+source, the current implementation and a command to reproduce each check.
+
+| Area | One result to investigate |
+| --- | --- |
+| [Build and CI](docs/engineering.md#build) | The same Go binary passed health checks in scratch and distroless images. The exported filesystems differed by 3.1 MB. |
+| [Terraform and Ansible](docs/engineering.md#provision) | A local preview verified both host port mappings without SSH access. |
+| [Observability](docs/engineering.md#observe) | [Seven scrape targets](docs/images/collectors.png) reported healthy, including the monitoring services themselves. |
+| [Kubernetes and security](docs/engineering.md#deploy) | A [Vault agent](docs/secret-delivery.md) delivered a generated value to Flask. Three independent counters retained their totals across two update strategies. |
+| [IPFS](docs/engineering.md#distribute) | A second node retrieved all four files through its HTTP gateway and matched every byte. |
 
 ## Run locally
 
@@ -84,7 +97,7 @@ stop and restore Go. Finish with `make down`. The Flask volume remains available
 
 The [verification workflow](.github/workflows/verify.yml) runs five jobs.
 They cover service tests and race detection, infrastructure, scanned containers,
-Kubernetes persistence and Argo CD rollback. The [release workflow](docs/releases.md)
+Kubernetes persistence, Vault injection and Argo CD recovery. The [release workflow](docs/releases.md)
 publishes the tested images to GHCR with checksums and dependency inventories.
 
 | Question | Implementation | Decision |

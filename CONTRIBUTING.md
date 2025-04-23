@@ -12,9 +12,10 @@ files from logs.
 | Python or Go | `make setup lint test` and `make up smoke` |
 | Logging, metrics or tracing | `make observe telemetry` |
 | Service failure behavior | `make recovery` on an isolated local stack |
-| Kubernetes | `make chart cluster` and `make gitops` on Linux amd64 |
-| Terraform or Ansible | `make terraform ansible policy` |
-| Dependencies | `docker compose build` and `make scan` |
+| Kubernetes | `make chart cluster secrets` and `make gitops` on Linux amd64 |
+| Terraform or Ansible | `make terraform yandex ansible policy` |
+| Dependencies | `docker compose build` and `make images scan` |
+| IPFS | `make peers` |
 | Portfolio | `make site` and `python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site-public` |
 
 The [workflow](.github/workflows/verify.yml) records the tool versions.

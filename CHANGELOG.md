@@ -1,3 +1,13 @@
+## Unreleased
+
+- Added 16 [engineering walkthroughs](docs/engineering.md) with original
+  snapshots, current implementations and reproduction commands.
+- Added a Go image comparison, a templated Ansible preview and mock Yandex
+  networking checks.
+- Added a seven-target Grafana dashboard and an isolated IPFS gateway test.
+- Rehearsed Helm hooks, ordered initialization, per-pod state, encrypted
+  Secrets, Vault injection and Argo CD self-healing in disposable clusters.
+
 ## v1.0.0
 
 Clockwork Delivery pairs a stateful Flask clock with a stateless Go clock.
