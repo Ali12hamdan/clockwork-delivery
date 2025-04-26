@@ -31,7 +31,7 @@ jobs:
         with:
           go-version: "1.26.x"
           cache: false
-      - run: make setup lint test
+      - run: make setup lint test site
       - run: shellcheck scripts/*.sh .github/scripts/*.sh
 
   infrastructure:

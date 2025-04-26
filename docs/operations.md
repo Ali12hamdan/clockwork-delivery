@@ -184,3 +184,12 @@ The [earlier gateway investigation](https://github.com/Ali12hamdan/devops-delive
 documented a Web UI upload, peer inspection, bandwidth and public gateway
 access. No Fleek deployment record was available. The local CID proves
 content identity and carries no guarantee of public availability.
+
+## Maintain the portfolio
+
+Edit [the walkthroughs](engineering.md) once for GitHub and the live site.
+Each third-level heading has two short paragraphs followed by a pinned
+source link, a local implementation link and a Make command. The site build
+checks the 16 distinct source commits, local paths, section anchors and Make
+targets. Run `make site` before submitting a change. The interactive page
+serves static HTML and never runs the displayed commands.

@@ -8,6 +8,8 @@ on:
       - scripts/site.py
       - services/web/moscow.svg
       - docs/evidence/traces.json
+      - docs/engineering.md
+      - docs/provenance.md
       - benchmarks/results/**
       - .github/workflows/pages.yml
   workflow_dispatch:

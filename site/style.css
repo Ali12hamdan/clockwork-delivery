@@ -86,7 +86,6 @@ button:hover { text-decoration: underline }
 li strong { display: block; font-size: 1.62rem; margin: .25rem 0; letter-spacing: -.045em }
 footer { border-top: 1px solid var(--rule); font-size: .86rem; padding: 1.8rem 0; flex-wrap: wrap }
 @media (max-width: 920px) {
-  nav { display: none }
   .heading { display: block }
   .choice { width: fit-content; margin-bottom: 1.25rem }
   .hero { grid-template-columns: 1fr; gap: 2rem }
@@ -97,7 +96,6 @@ footer { border-top: 1px solid var(--rule); font-size: .86rem; padding: 1.8rem 0
 }
 @media (max-width: 670px) {
   :root { font-size: 15px }
-  header { height: 72px }
   .source,button { padding: .48rem .67rem }
   #results,ol { grid-template-columns: 1fr; gap: 1.7rem }
   .waterfall { padding: 1rem }
@@ -108,3 +106,56 @@ footer { border-top: 1px solid var(--rule); font-size: .86rem; padding: 1.8rem 0
   .clock .row:first-child,.base { padding: 1rem }
 }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } }
+
+#engineering { background: #e9eee7 }
+.guide {
+  display: grid;
+  grid-template-columns: minmax(180px, 22%) 1fr;
+  gap: 6%;
+  margin: 2.4rem 0 2rem;
+  align-items: start;
+}
+.choice.stages {
+  width: 100%; padding: 0; border: 0; border-radius: 0;
+  display: grid; gap: .22rem; margin: 0;
+}
+.stages button {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .8rem 1rem; border-radius: .5rem; gap: .6rem;
+  font-size: .99rem; color: var(--ink);
+}
+.stages button[aria-pressed=true] { color: white; background: var(--teal) }
+.stages span { font: .85rem var(--mono) }
+.questions { border-top: 1px solid #b9c9bf }
+.questions details { border-bottom: 1px solid #b9c9bf }
+.questions summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.15rem 0; cursor: pointer; list-style: none;
+  font-size: 1.2rem; line-height: 1.3; font-weight: 650; letter-spacing: -.025em;
+}
+.questions summary::-webkit-details-marker { display: none }
+.questions summary::after { content: '+'; color: var(--teal); font: 1.45rem var(--mono) }
+.questions [open] summary::after { content: '−' }
+.questions summary:hover { color: var(--teal) }
+.answer p { font-size: .98rem; margin-bottom: .85rem }
+.answer strong { color: var(--ink); margin-right: .4rem }
+.references { display: flex; gap: 1.15rem; align-items: center; margin: 1.2rem 0 1.4rem; flex-wrap: wrap }
+.references code { padding: .36rem .7rem; background: #d3e2d9; border-radius: .3rem; font-size: .86rem }
+.references a { font-size: .85rem }
+@media (max-width: 920px) {
+  .guide { grid-template-columns: 1fr; gap: 1rem; margin: 1.5rem 0 }
+  .choice.stages { display: flex; flex-wrap: wrap; gap: .25rem }
+  .stages button { padding: .55rem .65rem; font-size: .9rem; gap: .35rem }
+  .stages span { font-size: .76rem }
+  .references { gap: .8rem }
+}
+@media (max-width: 920px) {
+  header { height: auto; padding: 1.1rem 0 .85rem; flex-wrap: wrap }
+  header nav { display: flex; width: 100%; order: 3; justify-content: space-between; flex-wrap: wrap; gap: .55rem }
+  header nav a { font-size: .83rem }
+}
+@media (max-width: 500px) {
+  .choice.stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .stages button { justify-content: center; padding-inline: .18rem; font-size: .87rem }
+  .references code { width: 100% }
+}

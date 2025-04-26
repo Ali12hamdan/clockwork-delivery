@@ -65,3 +65,8 @@ choices('#performance', index => {
   }).join('');
   $('#explain').textContent = `In each trial, ${percentile}% of request durations fell at or below the displayed time. All bars use a 0–${limit} ms scale. These measurements describe this local workload.`;
 });
+
+const groups = document.querySelectorAll('.questions');
+choices('#engineering', selected => {
+  groups.forEach((group, i) => { group.hidden = i !== selected; });
+});
