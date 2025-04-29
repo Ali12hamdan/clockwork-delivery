@@ -41,6 +41,8 @@ kubectl delete secret demo
 echo "SOPS round trip matched the generated marker"
 
 vault() {
+  # Expand the dev token and positional parameters only inside the Vault pod.
+  # shellcheck disable=SC2016
   kubectl exec -i vault-0 -- sh -ec 'export VAULT_TOKEN=$VAULT_DEV_ROOT_TOKEN_ID; exec vault "$@"' sh "$@"
 }
 vault auth enable kubernetes
